@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skydive Lab · Network Condition Generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23221a14'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffa53a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/lab.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<div class="cabinet">
+  <div class="cheek left" aria-hidden="true"></div>
+
+  <main class="panel">
+    <i class="screw tl" aria-hidden="true"></i><i class="screw tr" aria-hidden="true"></i>
+    <i class="screw bl" aria-hidden="true"></i><i class="screw br" aria-hidden="true"></i>
+
+    <header class="topbar">
+      <div class="nameplate">
+        <div class="brand">Skydive&nbsp;Lab</div>
+        <div class="model">Network Condition Generator · Model NC-4</div>
+      </div>
+      <p class="message" id="netem-message" role="status"></p>
+
+      <div class="status-cluster">
+        <div class="lamp-group">
+          <span class="lamp green" id="lamp-link" aria-hidden="true"></span>
+          <span class="engraved">Link</span>
+        </div>
+        <div class="lamp-group">
+          <span class="lamp red" id="lamp-active" aria-hidden="true"></span>
+          <span class="engraved">Shaping</span>
+        </div>
+        <div class="crt crt-mini" id="crt-lease" title="Seconds left on the impairment lease (renewed automatically)"><span class="crt-caption">Lease</span></div>
+
+        <div class="toggle-block">
+          <span class="engraved small">Engage</span>
+          <button class="toggle" id="engage" role="switch" aria-checked="false" aria-label="Apply impairment to the network">
+            <span class="toggle-nut"></span><span class="toggle-bat"></span>
+          </button>
+          <span class="engraved small">Bypass</span>
+        </div>
+        <button class="key" id="zero" title="Return all controls to zero (unlimited bandwidth)">Zero</button>
+      </div>
+    </header>
+
+    <div class="main">
+    <section class="channels" aria-label="Impairment controls">
+      <article class="channel" data-key="latency_ms">
+        <h2 class="engraved">Latency</h2>
+        <div class="engraved sub">Round trip</div>
+        <div class="crt crt-readout" data-crt></div>
+        <div class="knob-well"><div class="knob-host"></div></div>
+        <div class="channel-foot"><span class="lamp amber small" aria-hidden="true"></span><span class="engraved small">Live</span></div>
+      </article>
+      <article class="channel" data-key="jitter_ms">
+        <h2 class="engraved">Jitter</h2>
+        <div class="engraved sub">Added 0 – J</div>
+        <div class="crt crt-readout" data-crt></div>
+        <div class="knob-well"><div class="knob-host"></div></div>
+        <div class="channel-foot"><span class="lamp amber small" aria-hidden="true"></span><span class="engraved small">Live</span></div>
+      </article>
+      <article class="channel" data-key="loss_pct">
+        <h2 class="engraved">Packet Loss</h2>
+        <div class="engraved sub">Round trip</div>
+        <div class="crt crt-readout" data-crt></div>
+        <div class="knob-well"><div class="knob-host"></div></div>
+        <div class="channel-foot"><span class="lamp amber small" aria-hidden="true"></span><span class="engraved small">Live</span></div>
+      </article>
+      <article class="channel" data-key="rate_mbps">
+        <h2 class="engraved">Bandwidth</h2>
+        <div class="engraved sub">Each direction</div>
+        <div class="crt crt-readout" data-crt></div>
+        <div class="knob-well"><div class="knob-host"></div></div>
+        <div class="channel-foot"><span class="lamp amber small" aria-hidden="true"></span><span class="engraved small">Live</span></div>
+      </article>
+    </section>
+      <section class="module monitor" aria-labelledby="monitor-title">
+        <h2 class="module-title engraved" id="monitor-title">Destination Monitor</h2>
+        <div class="monitor-controls">
+          <form class="address" id="dest-form">
+            <label class="engraved small" for="dest">Target address</label>
+            <div class="address-window">
+              <input id="dest" name="dest" autocomplete="off" spellcheck="false" placeholder="IPv4 or IPv6"
+                     aria-describedby="detect-status">
+            </div>
+            <button class="key small" type="submit">Set</button>
+          </form>
+          <div class="toggle-block horizontal">
+            <button class="toggle" id="auto" role="switch" aria-checked="false" aria-label="Autodetect Skydive's real-time destination">
+              <span class="toggle-nut"></span><span class="toggle-bat"></span>
+            </button>
+            <span class="engraved small">Auto-detect<br>Skydive</span>
+          </div>
+        </div>
+        <p class="detect-status" id="detect-status" role="status"></p>
+
+        <div class="scope-bezel grow">
+          <div class="crt scope" id="scope"></div>
+        </div>
+        <div class="scope-foot">
+          <div class="readouts">
+            <div class="crt crt-small" id="crt-rtt"><span class="crt-caption">RTT</span></div>
+            <div class="crt crt-small" id="crt-jit"><span class="crt-caption">Jitter</span></div>
+            <div class="crt crt-small" id="crt-loss"><span class="crt-caption">Loss</span></div>
+          </div>
+          <div class="window-select" role="radiogroup" aria-label="Time per screen">
+            <span class="engraved small" title="Time across the screen">Span</span>
+            <button class="key tiny" role="radio" data-window="60">1 m</button>
+            <button class="key tiny" role="radio" data-window="120" aria-checked="true">2 m</button>
+            <button class="key tiny" role="radio" data-window="300">5 m</button>
+            <button class="key tiny" role="radio" data-window="900">15 m</button>
+          </div>
+        </div>
+
+        <h3 class="module-title engraved traffic-title">Traffic</h3>
+        <div class="scope-bezel grow">
+          <div class="crt scope traffic-scope" id="traffic-scope"></div>
+        </div>
+        <div class="scope-foot">
+          <div class="readouts traffic-readouts">
+            <div class="crt crt-small" id="crt-app-down" title="Skydive, ChatGPT and their child processes: data received from remote hosts"><span class="crt-caption">Skydive ↓</span></div>
+            <div class="crt crt-small" id="crt-app-up" title="Skydive, ChatGPT and their child processes: data sent to remote hosts"><span class="crt-caption">Skydive ↑</span></div>
+            <div class="crt crt-small" id="crt-link-down" title="Everything the laptop receives through the middlebox"><span class="crt-caption">Laptop ↓</span></div>
+            <div class="crt crt-small" id="crt-link-up" title="Everything the laptop sends through the middlebox"><span class="crt-caption">Laptop ↑</span></div>
+          </div>
+        </div>
+        <p class="detect-status" id="traffic-status" role="status"></p>
+      </section>
+
+      <section class="module trials" aria-labelledby="trials-title">
+        <h2 class="module-title engraved" id="trials-title">Reaction Test</h2>
+        <div class="rt-head">
+          <div class="rt-mode" role="radiogroup" aria-label="Test type">
+            <button class="key small" type="button" role="radio" data-mode="visual" aria-checked="true">Visual</button>
+            <button class="key small" type="button" role="radio" data-mode="audio" aria-checked="false">Audio</button>
+          </div>
+          <div class="rt-suite">
+            <label class="engraved small" for="rt-suite">Suite</label>
+            <select id="rt-suite"><option value="">Single run</option></select>
+          </div>
+        </div>
+        <p class="rt-note" id="suite-info"></p>
+        <form class="rt-setup" id="rt-form">
+          <label class="rt-field">
+            <span class="engraved small">Target</span>
+            <span class="address-window"><input id="rt-target" inputmode="numeric" maxlength="4" value="42" autocomplete="off" aria-describedby="rt-instruction"></span>
+          </label>
+          <label class="rt-field">
+            <span class="engraved small" title="Cues (repetitions) per run">Cues</span>
+            <span class="address-window"><input id="rt-reps" inputmode="numeric" maxlength="4" value="20" autocomplete="off"></span>
+          </label>
+          <label class="rt-field">
+            <span class="engraved small">Gap, s</span>
+            <span class="address-window"><input id="rt-gap" inputmode="decimal" maxlength="4" value="5" autocomplete="off"
+              title="The cue appears a random time after the previous one, up to this many seconds"></span>
+          </label>
+          <label class="rt-field rt-label-field">
+            <span class="engraved small">Label</span>
+            <span class="address-window"><input id="rt-label" maxlength="40" autocomplete="off" placeholder="optional"
+              title="Shown in the report next to the test type, for example: visual (fibre)"></span>
+          </label>
+          <button class="key" id="rt-start" type="submit">Start</button>
+        </form>
+        <div class="rt-audio" id="rt-audio" hidden>
+          <label class="engraved small" for="rt-output">Audio output</label>
+          <select id="rt-output"><option value="">System default output</option></select>
+          <button class="key small" type="button" id="rt-find">Find outputs</button>
+        </div>
+        <p class="rt-note" id="rt-note"></p>
+        <p class="rt-instruction" id="rt-instruction"></p>
+
+        <div class="rt-stage">
+          <div class="crt rt-screen" aria-live="off"><canvas class="rt-wave" id="rt-wave" hidden></canvas><div class="rt-number" id="rt-number">--</div></div>
+          <div class="rt-controls">
+            <div class="crt crt-counter" id="crt-counter"><span class="crt-caption">Time since shown</span></div>
+            <button class="fire" id="fire" type="button"><span>Fire</span></button>
+          </div>
+        </div>
+
+        <div class="readouts trial-readouts">
+          <div class="crt crt-small" id="crt-shown"><span class="crt-caption">Shown</span></div>
+          <div class="crt crt-small" id="crt-hits"><span class="crt-caption">Hits</span></div>
+          <div class="crt crt-small" id="crt-misses"><span class="crt-caption">Missed</span></div>
+        </div>
+        <div class="trial-stats engraved small" id="trial-stats"></div>
+        <p class="rt-note save-note" id="save-note" role="status"></p>
+        <div class="trial-actions">
+          <a class="key" id="report" href="/report" target="_blank" rel="noopener">Report</a>
+          <button class="key small" type="button" data-save="report" title="Write the report to your Downloads folder">Save</button>
+          <button class="key small" type="button" data-save="trials" title="Write the results CSV to your Downloads folder">Trials CSV</button>
+          <button class="key small" type="button" data-save="pings" title="Write the ping CSV to your Downloads folder">Ping CSV</button>
+          <button class="key small" id="new-session" type="button">New session</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="panel-foot">
+      <span class="engraved small" id="session-label"></span>
+      <label class="engraved small sound"><input type="checkbox" id="sound"> Detent clicks</label>
+    </footer>
+  </main>
+
+  <div class="cheek right" aria-hidden="true"></div>
+</div>
+</body>
+</html>
