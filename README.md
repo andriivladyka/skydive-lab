@@ -200,6 +200,8 @@ Layout: `src/skydive_lab/` (server, netem client, pinger, detection, report) and
 `src/skydive_lab/static/` (UI: `knob.js`, `crt.js`, `scope.js`, `reaction.js`, `audio.js`,
 `vectorfont.js`). `tts.py` renders the spoken word bank.
 [docs/sample-report.html](docs/sample-report.html) shows a report of the built-in suite, made from simulated data.
+[docs/report-2026-12-20.html](docs/report-2026-12-20.html) is a real run of the same suite. It ended
+early, during condition 15 (Collapse), so it has no Collapse audio or Recovery results.
 
 ## License
 
